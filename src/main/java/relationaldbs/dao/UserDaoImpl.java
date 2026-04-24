@@ -8,15 +8,12 @@ import java.util.List;
 import java.util.ArrayList;
 import java.sql.*;
 import relationaldbs.model.User;
+import relationaldbs.util.DBHelper;
 
 
 public class UserDaoImpl implements UserDao {
 
-    private final static String postgresqlUrl = "jdbc:postgresql://localhost:5432/test";
 
-    private final static String username = "postgres";
-    // The password required to connect
-    private final static String password = "Admin";
     static String dropTableSQL = "drop table if exists users";
     static String createTableSQL = "CREATE TABLE IF NOT EXISTS users ("
             + "id serial PRIMARY KEY, "
@@ -38,8 +35,8 @@ public class UserDaoImpl implements UserDao {
          * a network connection with the database used in
          * our program
          */
-        try (Connection conn =
-                     DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
+
              /**
               * create an object of PreparedStatement which allows
               * us to prepare, send and execute sqls
@@ -71,7 +68,7 @@ public class UserDaoImpl implements UserDao {
          * our program
          */
         try (Connection conn =
-                     DriverManager.getConnection(postgresqlUrl, username, password);
+                     DBHelper.getConnection();
              /**
               * create an object of PreparedStatement which allows
               * us to prepare, send and execute sqls
@@ -107,7 +104,7 @@ public class UserDaoImpl implements UserDao {
 
     public boolean delete(long id) {
         String sql = "DELETE FROM users WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setLong(1, id);
@@ -122,7 +119,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public void update(User user) {
         String sql = "UPDATE users SET name = ?, password = ?, balance = ?, isVIP = ?, email = ?, age = ?, countryCode = ?, status = ? WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user.getName());
@@ -145,7 +142,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public User find(long id) {
         String sql = "SELECT * FROM users WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setLong(1, id);
@@ -173,7 +170,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public User find(String email) {
         String sql = "SELECT * FROM users WHERE email = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, email);
@@ -202,7 +199,7 @@ public class UserDaoImpl implements UserDao {
     public List<User> findAll() {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
 

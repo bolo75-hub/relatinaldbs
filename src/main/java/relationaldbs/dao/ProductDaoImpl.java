@@ -4,12 +4,11 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import relationaldbs.model.Product;
+import relationaldbs.util.DBHelper;
 
 public class ProductDaoImpl implements ProductDao {
 
-    private final static String postgresqlUrl = "jdbc:postgresql://localhost:5432/test";
-    private final static String username = "postgres";
-    private final static String password = "Admin";
+
 
     static String dropTableSQL = "drop table if exists products";
     static String createTableSQL = "CREATE TABLE IF NOT EXISTS products ("
@@ -25,7 +24,7 @@ public class ProductDaoImpl implements ProductDao {
 
     @Override
     public void createTableSQL() {
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(createTableSQL);
              PreparedStatement drop = conn.prepareStatement(dropTableSQL)) {
             drop.executeUpdate();
@@ -39,7 +38,7 @@ public class ProductDaoImpl implements ProductDao {
     public boolean insert(Product product) {
         String insertSQL = "insert into products(name, description, category, subCategory, price, brand, stock) "
                 + "values(?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(insertSQL)) {
 
             ps.setString(1, product.getName());
@@ -61,7 +60,7 @@ public class ProductDaoImpl implements ProductDao {
     @Override
     public boolean delete(long id) {
         String sql = "DELETE FROM products WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, id);
             return pstmt.executeUpdate() > 0;
@@ -74,7 +73,7 @@ public class ProductDaoImpl implements ProductDao {
     @Override
     public void update(Product product) {
         String sql = "UPDATE products SET name = ?, description = ?, category = ?, subCategory = ?, price = ?, brand = ?, stock = ? WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, product.getName());
@@ -95,7 +94,7 @@ public class ProductDaoImpl implements ProductDao {
     @Override
     public Product find(long id) {
         String sql = "SELECT * FROM products WHERE id = ?";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn = DBHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setLong(1, id);
@@ -123,7 +122,7 @@ public class ProductDaoImpl implements ProductDao {
     public List<Product> findAll() {
         List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products";
-        try (Connection conn = DriverManager.getConnection(postgresqlUrl, username, password);
+        try (Connection conn =DBHelper.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
 
